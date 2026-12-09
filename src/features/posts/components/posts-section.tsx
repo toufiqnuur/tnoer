@@ -2,7 +2,11 @@ import { Link } from '@tanstack/react-router'
 import { getArchiveSummary, posts } from '~/features/contents/lib/content'
 import PostsItem from './post-item'
 
-const monthDay = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: "UTC" })
+const monthDay = new Intl.DateTimeFormat('en-US', {
+	month: 'short',
+	day: 'numeric',
+	timeZone: 'UTC'
+})
 
 type PostsProps = {
 	limit?: number

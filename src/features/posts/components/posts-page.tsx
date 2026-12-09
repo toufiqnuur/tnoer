@@ -1,7 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import { posts } from '~/features/contents/lib/content'
 
-const monthYear = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+const monthYear = new Intl.DateTimeFormat('en-US', {
+	month: 'short',
+	year: 'numeric',
+	timeZone: 'UTC'
+})
 
 export default function PostsPage() {
 	return (
@@ -14,8 +18,8 @@ export default function PostsPage() {
 			<ul className="mt-8 space-y-4">
 				{posts.map((post) => (
 					<li key={post._meta.path} className="md:flex gap-4">
-            <div className="md:w-28 text-zinc-400 font-mono md:mt-1">
-              <span className='md:hidden'>- </span>
+						<div className="md:w-28 text-zinc-400 font-mono md:mt-1">
+							<span className="md:hidden">- </span>
 							{monthYear.format(new Date(post.published))}
 						</div>
 						<div>
