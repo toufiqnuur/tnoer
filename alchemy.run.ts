@@ -4,12 +4,29 @@ import * as Effect from 'effect/Effect'
 import * as GitHub from '@alchemy.run/github'
 import * as Output from 'alchemy/Output'
 import * as Layer from 'effect/Layer'
+import { shorts as shortsData } from './src/data/shorts'
+
+export const ShortsKV = Cloudflare.KV.Namespace('ShortsKV')
 
 export const Website = (name: string) =>
 	Cloudflare.Website.Vite('Website', {
-		env: {},
-		name
+		env: {
+			SHORTS_KV: ShortsKV
+		},
+		name,
+		dev: { host: '0.0.0.0' }
 	})
+
+const SeedShorts = Alchemy.Action(
+	'SeedShorts',
+	Effect.gen(function* () {
+		const kv = yield* Cloudflare.KV.ReadWriteNamespace(ShortsKV)
+		return Effect.fn(function* (_input: { version: number }) {
+			yield* kv.put('shorts:list', JSON.stringify(shortsData))
+			return shortsData
+		})
+	}).pipe(Effect.provide(Cloudflare.KV.ReadWriteNamespaceLocal))
+)
 
 export default Alchemy.Stack(
 	'noure',
@@ -21,6 +38,7 @@ export default Alchemy.Stack(
 		const stage = yield* Alchemy.Stage
 		const webname = stage === 'prod' ? 'me' : `me-${stage}`
 		const website = yield* Website(webname)
+		yield* SeedShorts({ version: 1 })
 
 		if (process.env.PULL_REQUEST) {
 			yield* GitHub.Comment('preview-comment', {
@@ -43,3 +61,5 @@ export default Alchemy.Stack(
 		return { url: website.url }
 	})
 )
+
+export type WebsiteEnv = Cloudflare.InferEnv<ReturnType<typeof Website>>
