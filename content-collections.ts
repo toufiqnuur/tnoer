@@ -38,5 +38,5 @@ const generatedPosts = defineCollection({
 })
 
 export default defineConfig({
-	collections: [posts, generatedPosts]
+	content: [posts, generatedPosts]
 })
