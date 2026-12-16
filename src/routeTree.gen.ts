@@ -13,10 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as GuestbookRouteImport } from './routes/guestbook'
 import { Route as SupportMeRouteImport } from './routes/support-me'
 import { Route as UsesRouteImport } from './routes/uses'
+import { Route as CertificatesIndexRouteImport } from './routes/certificates.index'
 import { Route as PostsIndexRouteImport } from './routes/posts.index'
 import { Route as PostsSlugRouteImport } from './routes/posts.$slug'
 import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
 import { Route as TeardownsIndexRouteImport } from './routes/teardowns.index'
+import { Route as ApiCertificatesIdRouteImport } from './routes/api/certificates/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -36,6 +38,11 @@ const SupportMeRoute = SupportMeRouteImport.update({
 const UsesRoute = UsesRouteImport.update({
   id: '/uses',
   path: '/uses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CertificatesIndexRoute = CertificatesIndexRouteImport.update({
+  id: '/certificates/',
+  path: '/certificates/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PostsIndexRoute = PostsIndexRouteImport.update({
@@ -58,6 +65,11 @@ const TeardownsIndexRoute = TeardownsIndexRouteImport.update({
   path: '/teardowns/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCertificatesIdRoute = ApiCertificatesIdRouteImport.update({
+  id: '/api/certificates/$id',
+  path: '/api/certificates/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -65,9 +77,11 @@ export interface FileRoutesByFullPath {
   '/support-me': typeof SupportMeRoute
   '/uses': typeof UsesRoute
   '/posts/$slug': typeof PostsSlugRoute
+  '/certificates/': typeof CertificatesIndexRoute
   '/posts/': typeof PostsIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/teardowns/': typeof TeardownsIndexRoute
+  '/api/certificates/$id': typeof ApiCertificatesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -75,9 +89,11 @@ export interface FileRoutesByTo {
   '/support-me': typeof SupportMeRoute
   '/uses': typeof UsesRoute
   '/posts/$slug': typeof PostsSlugRoute
+  '/certificates': typeof CertificatesIndexRoute
   '/posts': typeof PostsIndexRoute
   '/projects': typeof ProjectsIndexRoute
   '/teardowns': typeof TeardownsIndexRoute
+  '/api/certificates/$id': typeof ApiCertificatesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -86,9 +102,11 @@ export interface FileRoutesById {
   '/support-me': typeof SupportMeRoute
   '/uses': typeof UsesRoute
   '/posts/$slug': typeof PostsSlugRoute
+  '/certificates/': typeof CertificatesIndexRoute
   '/posts/': typeof PostsIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/teardowns/': typeof TeardownsIndexRoute
+  '/api/certificates/$id': typeof ApiCertificatesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -98,9 +116,11 @@ export interface FileRouteTypes {
     | '/support-me'
     | '/uses'
     | '/posts/$slug'
+    | '/certificates/'
     | '/posts/'
     | '/projects/'
     | '/teardowns/'
+    | '/api/certificates/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -108,9 +128,11 @@ export interface FileRouteTypes {
     | '/support-me'
     | '/uses'
     | '/posts/$slug'
+    | '/certificates'
     | '/posts'
     | '/projects'
     | '/teardowns'
+    | '/api/certificates/$id'
   id:
     | '__root__'
     | '/'
@@ -118,9 +140,11 @@ export interface FileRouteTypes {
     | '/support-me'
     | '/uses'
     | '/posts/$slug'
+    | '/certificates/'
     | '/posts/'
     | '/projects/'
     | '/teardowns/'
+    | '/api/certificates/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -129,9 +153,11 @@ export interface RootRouteChildren {
   SupportMeRoute: typeof SupportMeRoute
   UsesRoute: typeof UsesRoute
   PostsSlugRoute: typeof PostsSlugRoute
+  CertificatesIndexRoute: typeof CertificatesIndexRoute
   PostsIndexRoute: typeof PostsIndexRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
   TeardownsIndexRoute: typeof TeardownsIndexRoute
+  ApiCertificatesIdRoute: typeof ApiCertificatesIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -164,6 +190,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UsesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/certificates/': {
+      id: '/certificates/'
+      path: '/certificates'
+      fullPath: '/certificates/'
+      preLoaderRoute: typeof CertificatesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/posts/': {
       id: '/posts/'
       path: '/posts'
@@ -192,6 +225,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeardownsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/certificates/$id': {
+      id: '/api/certificates/$id'
+      path: '/api/certificates/$id'
+      fullPath: '/api/certificates/$id'
+      preLoaderRoute: typeof ApiCertificatesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -201,9 +241,11 @@ const rootRouteChildren: RootRouteChildren = {
   SupportMeRoute: SupportMeRoute,
   UsesRoute: UsesRoute,
   PostsSlugRoute: PostsSlugRoute,
+  CertificatesIndexRoute: CertificatesIndexRoute,
   PostsIndexRoute: PostsIndexRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
   TeardownsIndexRoute: TeardownsIndexRoute,
+  ApiCertificatesIdRoute: ApiCertificatesIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

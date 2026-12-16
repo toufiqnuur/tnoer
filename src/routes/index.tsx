@@ -7,6 +7,7 @@ import Projects from '~/features/projects/components/project-section'
 import Shorts from '~/features/shorts/components/shorts-section'
 import ParticleWaveform from '~/components/particle-waveform'
 import Teardowns from '~/features/teardowns/components/teardown-section'
+import Certificates from '~/features/certificates/components/certificates-section'
 
 export const Route = createFileRoute('/')({
 	loader: async () => {
@@ -27,6 +28,7 @@ function Index() {
 		<main className="space-y-8 pb-8 md:space-y-12">
 			<Hero />
 			<Projects />
+			<Certificates />
 			<Shorts shorts={shorts} />
 			<div className="relative overflow-x-clip">
 				<div className="container relative py-8 grid md:grid-cols-2 gap-24 md:gap-8">

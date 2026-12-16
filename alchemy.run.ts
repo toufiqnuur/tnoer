@@ -5,16 +5,22 @@ import * as GitHub from '@alchemy.run/github'
 import * as Output from 'alchemy/Output'
 import * as Layer from 'effect/Layer'
 import { shorts as shortsData } from './src/data/shorts'
+import { Config } from 'effect'
 
 export const ShortsKV = Cloudflare.KV.Namespace('ShortsKV')
 
 export const Website = (name: string) =>
 	Cloudflare.Website.Vite('Website', {
 		env: {
-			SHORTS_KV: ShortsKV
+			SHORTS_KV: ShortsKV,
+			S3_ENDPOINT: Config.String('S3_ENDPOINT'),
+			S3_BUCKET: Config.String('S3_BUCKET'),
+			S3_REGION: Config.String('S3_REGION').pipe(Config.withDefault('auto')),
+			S3_ACCESS_KEY_ID: Config.Redacted('S3_ACCESS_KEY_ID'),
+			S3_SECRET_ACCESS_KEY: Config.Redacted('S3_SECRET_ACCESS_KEY'),
+			S3_PREFIX: Config.String('S3_PREFIX')
 		},
-		name,
-		dev: { host: '0.0.0.0' }
+		name
 	})
 
 const SeedShorts = Alchemy.Action(
