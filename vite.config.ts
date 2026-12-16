@@ -18,6 +18,11 @@ export default defineConfig({
 		tsconfigPaths: true,
 		alias: { '~': new URL('./src', import.meta.url).pathname }
 	},
+	build: {
+		rolldownOptions: {
+			external: ['cloudflare:workers']
+		}
+	},
 	fmt: {
 		useTabs: true,
 		singleQuote: true,
@@ -28,7 +33,7 @@ export default defineConfig({
 		sortTailwindcss: {
 			stylesheet: './src/styles/global.css'
 		},
-		ignorePatterns: ['node_modules/**']
+		ignorePatterns: ['node_modules/**', 'src/routeTree.gen.ts']
 	},
 	plugins: lazyPlugins(() => [
 		placeholderPlugin(),
