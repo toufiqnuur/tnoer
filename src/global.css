@@ -150,4 +150,54 @@ html[data-theme='dark'] body::after {
 			);
 		}
 	}
+
+	.short-card {
+		@apply relative flex shrink-0 basis-[calc(50%-0.5rem)] flex-col rounded-2xl p-[1.5px] transition-all duration-500 snap-start md:min-w-0 md:flex-1;
+
+		&::before {
+			content: '';
+			@apply pointer-events-none absolute -inset-1 rounded-2xl opacity-0 blur-xs transition-opacity duration-500 md:blur-xl;
+			background: radial-gradient(
+				circle at top right,
+				rgba(37, 99, 235, 0.85),
+				rgba(59, 130, 246, 0.25) 45%,
+				transparent 75%
+			);
+		}
+
+		&::after {
+			content: '';
+			@apply pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-500;
+			background: radial-gradient(
+				circle at top right,
+				#ffffff 0%,
+				#3b82f6 22%,
+				rgba(59, 130, 246, 0.15) 55%,
+				transparent 80%
+			);
+		}
+
+		&:hover::before,
+		&:hover::after {
+			@apply opacity-100;
+		}
+
+		&:hover .short-card-inner {
+			@apply border-transparent;
+		}
+
+		&:hover .short-card-inner::before {
+			@apply opacity-100;
+		}
+	}
+
+	.short-card-inner {
+		@apply relative z-10 flex h-fit flex-col overflow-hidden rounded-[calc(1rem-1.5px)] border-2 border-white/10 bg-[#0a0c10] transition-colors duration-500;
+
+		&::before {
+			content: '';
+			@apply pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500;
+			background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.14), transparent 50%);
+		}
+	}
 }

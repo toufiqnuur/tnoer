@@ -14,7 +14,11 @@ export const Route = createRootRoute({
 				content: "Hi, I'm Toufiq, a passionate Frontend Developer."
 			}
 		],
-		links: [{ rel: 'icon', href: '/favicon.svg' }],
+		links: [
+			{ rel: 'icon', href: '/favicon.svg' },
+			{ rel: 'preconnect', href: 'https://i.ytimg.com' },
+			{ rel: 'preconnect', href: 'https://www.youtube.com' }
+		],
 		scripts: [
 			{
 				children:

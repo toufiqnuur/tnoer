@@ -1,11 +1,24 @@
-import type { ShortItem } from '~/features/shorts/lib/shorts'
-import { getShortsEmbedUrl } from '~/features/shorts/lib/shorts'
+import { Suspense, use, useState } from 'react'
+import { ClientOnly } from '@tanstack/react-router'
+import { getShorts } from '~/server/shorts'
+import type { ShortItem } from '../lib/shorts'
+import { getShortsEmbedUrl, getShortsThumbnailUrl } from '../lib/shorts'
 
-interface ShortsSectionProps {
-	shorts: ShortItem[]
+const STALE_TIME = 5 * 60 * 1000
+let cache: { promise: Promise<ShortItem[]>; at: number } | undefined
+
+function getShortsPromise(): Promise<ShortItem[]> {
+	if (!cache || Date.now() - cache.at > STALE_TIME) {
+		const promise = getShorts()
+		cache = { promise, at: Date.now() }
+		promise.catch(() => {
+			if (cache?.promise === promise) cache = undefined
+		})
+	}
+	return cache.promise
 }
 
-export default function ShortsSection({ shorts }: ShortsSectionProps) {
+export default function ShortsSection() {
 	return (
 		<section className="container px-0 py-8 md:py-12" aria-labelledby="shorts-heading">
 			<header className="px-4">
@@ -15,47 +28,84 @@ export default function ShortsSection({ shorts }: ShortsSectionProps) {
 				<p className="lg:text-lg font-medium text-zinc-400 mt-2">Experiments in short videos</p>
 			</header>
 
-			<div className="flex gap-4 overflow-x-auto scrollbar-pill scroll-snap-x pt-8 px-4 pb-4 lg:grid-cols-4 md:gap-6 md:overflow-visible md:pb-0 md:scroll-snap-none">
-				{shorts.map((short) => (
-					<ShortCard key={short.id} short={short} />
-				))}
-			</div>
+			<ClientOnly fallback={<ShortsSkeleton />}>
+				<Suspense fallback={<ShortsSkeleton />}>
+					<ShortsList />
+				</Suspense>
+			</ClientOnly>
 		</section>
 	)
 }
 
-function ShortCard({ short }: { short: ShortItem }) {
+function ShortsList() {
+	const shorts = use(getShortsPromise())
+
+	return (
+		<div className="flex gap-4 overflow-x-auto scrollbar-pill scroll-snap-x pt-8 px-4 pb-4 lg:grid-cols-4 md:gap-6 md:overflow-visible md:pb-0 md:scroll-snap-none">
+			{shorts.map((short) => (
+				<ShortCard key={short.id} short={short} />
+			))}
+		</div>
+	)
+}
+
+function ShortsSkeleton() {
 	return (
 		<div
-			className={[
-				'group relative flex flex-col rounded-2xl p-[1.5px] transition-all duration-500 scroll-snap-start md:flex-1 md:min-w-0 shrink-0 basis-[calc(50%-0.5rem)]',
-				'before:pointer-events-none before:absolute before:-inset-1 before:rounded-2xl before:opacity-0 before:transition-opacity before:duration-500',
-				'before:bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,0.85),rgba(59,130,246,0.25)_45%,transparent_75%)]',
-				'before:blur-xs md:before:blur-xl',
-				'hover:before:opacity-100',
-				'after:pointer-events-none after:absolute after:inset-0 after:rounded-2xl after:opacity-0 after:transition-opacity after:duration-500',
-				'after:bg-[radial-gradient(circle_at_top_right,#ffffff_0%,#3b82f6_22%,rgba(59,130,246,0.15)_55%,transparent_80%)]',
-				'hover:after:opacity-100'
-			].join(' ')}
+			aria-hidden
+			className="flex gap-4 overflow-x-auto scrollbar-pill pt-8 px-4 pb-4 md:gap-6 md:overflow-visible md:pb-0"
 		>
-			<article
-				className={[
-					'relative z-10 flex h-fit flex-col overflow-hidden rounded-[calc(1rem-1.5px)] border-2 border-white/10 bg-[#0a0c10] transition-colors duration-500 group-hover:border-transparent',
-					'before:pointer-events-none before:absolute before:inset-0 before:opacity-0 before:transition-opacity before:duration-500',
-					'before:bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.14),transparent_50%)]',
-					'group-hover:before:opacity-100'
-				].join(' ')}
-			>
+			{Array.from({ length: 4 }, (_, index) => (
+				<div key={index} className="shrink-0 basis-[calc(50%-0.5rem)] md:flex-1 md:min-w-0">
+					<div className="aspect-9/16 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-800/60" />
+				</div>
+			))}
+		</div>
+	)
+}
+
+function ShortCard({ short }: { short: ShortItem }) {
+	const [playing, setPlaying] = useState(false)
+
+	return (
+		<div className="short-card">
+			<article className="short-card-inner">
 				<div className="relative z-10 w-full shrink-0 aspect-9/16 bg-zinc-100 dark:bg-zinc-900 overflow-hidden rounded-xl">
-					<iframe
-						src={getShortsEmbedUrl(short.id)}
-						title={short.title}
-						className="absolute inset-0 w-full h-full border-0"
-						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-						referrerPolicy="strict-origin-when-cross-origin"
-						allowFullScreen
-						loading="lazy"
-					/>
+					{playing ? (
+						<iframe
+							src={getShortsEmbedUrl(short.id, true)}
+							title={short.title}
+							className="absolute inset-0 w-full h-full border-0"
+							allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+							referrerPolicy="strict-origin-when-cross-origin"
+							allowFullScreen
+						/>
+					) : (
+						<button
+							type="button"
+							onClick={() => setPlaying(true)}
+							aria-label={`Play ${short.title}`}
+							className="group/facade absolute inset-0 block h-full w-full cursor-pointer overflow-hidden"
+						>
+							<img
+								src={getShortsThumbnailUrl(short.id)}
+								alt=""
+								loading="lazy"
+								decoding="async"
+								className="absolute top-1/2 left-1/2 h-full w-auto max-w-none -translate-x-1/2 -translate-y-1/2"
+							/>
+							<span
+								aria-hidden
+								className="absolute inset-0 bg-zinc-950/0 transition-colors duration-300 group-hover/facade:bg-zinc-950/25"
+							/>
+							<span className="absolute top-1/2 left-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl bg-black/10 backdrop-blur-md shadow-lg transition-[transform,background-color] duration-300 group-hover/facade:scale-105 group-hover/facade:bg-black/40">
+								<span
+									className="icon-[carbon--play-filled] block text-2xl text-white"
+									aria-hidden
+								/>
+							</span>
+						</button>
+					)}
 				</div>
 			</article>
 			<div className="mt-3 font-medium text-xs lg:text-sm select-none">{short.title}</div>
