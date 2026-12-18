@@ -2,7 +2,7 @@ const resume = 'https://sev.my.id/tnoer-resume'
 
 export default function Hero() {
 	return (
-		<div className="hero py-8">
+		<div className="hero py-8 lg:py-16">
 			<div className="container md:flex md:flex-wrap md:items-center md:justify-center md:gap-24">
 				<div className="mx-auto h-56 w-56 overflow-hidden rounded-full border-8 border-white bg-blue-400 shadow-md md:mx-0 dark:border-white/50">
 					<img
